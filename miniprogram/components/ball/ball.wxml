@@ -1,0 +1,2 @@
+<!-- components/ball/ball.wxml -->
+<view class="ball ball-{{type}} ball-{{size}} {{hit ? 'ball-hit' : ''}}">{{text}}</view>

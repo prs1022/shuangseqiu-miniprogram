@@ -1,0 +1,46 @@
+{
+  "pages": [
+    "pages/predict/predict",
+    "pages/draw/draw",
+    "pages/check/check",
+    "pages/stats/stats",
+    "pages/settings/settings",
+    "pages/history/history",
+    "pages/match-detail/match-detail"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#e54d42",
+    "navigationBarTitleText": "彩球数智分析",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#e54d42",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/predict/predict",
+        "text": "推荐"
+      },
+      {
+        "pagePath": "pages/draw/draw",
+        "text": "出号"
+      },
+      {
+        "pagePath": "pages/check/check",
+        "text": "核对"
+      },
+      {
+        "pagePath": "pages/stats/stats",
+        "text": "统计"
+      }
+    ]
+  },
+  "sitemapLocation": "sitemap.json",
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "cloud": true
+}

@@ -1,0 +1,27 @@
+/* components/ball/ball.wxss */
+.ball {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 600;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+/* 尺寸 */
+.ball-small  { width: 48rpx;  height: 48rpx;  font-size: 24rpx; }
+.ball-normal { width: 64rpx;  height: 64rpx;  font-size: 30rpx; }
+.ball-large  { width: 88rpx;  height: 88rpx;  font-size: 40rpx; }
+
+/* 颜色 */
+.ball-red  { background: #e54d42; }
+.ball-blue { background: #1c7ed6; }
+
+/* 命中高亮：金色描边 + 微放大 */
+.ball-hit {
+  border: 4rpx solid #ffb300;
+  box-shadow: 0 0 12rpx rgba(255, 179, 0, 0.6);
+  transform: scale(1.06);
+}

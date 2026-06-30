@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "彩球数智推荐",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "ball": "/components/ball/ball"
+  }
+}

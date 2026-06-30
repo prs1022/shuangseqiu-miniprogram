@@ -1,0 +1,9 @@
+{
+  "name": "settleAccount",
+  "version": "1.0.0",
+  "description": "出号结算：对未结算推荐存档核对并回写虚拟账户",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

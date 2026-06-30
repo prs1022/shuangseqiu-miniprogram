@@ -1,0 +1,9 @@
+{
+  "name": "updateAccount",
+  "version": "1.0.0",
+  "description": "修改虚拟账户设置（初始金额/扣费/重置）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

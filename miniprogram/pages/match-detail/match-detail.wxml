@@ -1,0 +1,91 @@
+<!-- pages/match-detail/match-detail.wxml -->
+<view class="container">
+  <!-- 顶部概览 -->
+  <view class="card summary-card" wx:if="{{summary}}">
+    <view class="sum-title">累计匹配概览</view>
+    <view class="sum-row">
+      <view class="sum-cell">
+        <text class="sum-num win">¥{{summary.totalWon}}</text>
+        <text class="sum-label">累计匹配</text>
+      </view>
+      <view class="sum-cell">
+        <text class="sum-num">{{summary.winCount}}</text>
+        <text class="sum-label">匹配组数</text>
+      </view>
+      <view class="sum-cell">
+        <text class="sum-num">{{summary.totalGroups}}</text>
+        <text class="sum-label">核对总组</text>
+      </view>
+      <view class="sum-cell">
+        <text class="sum-num">{{summary.settledCount}}</text>
+        <text class="sum-label">结算期数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载 -->
+  <view class="empty" wx:if="{{loading}}">加载中...</view>
+
+  <!-- 空状态 -->
+  <view class="card empty-card" wx:if="{{!loading && list.length === 0 && !error}}">
+    <view class="empty">暂无匹配记录</view>
+    <view class="empty-tip">结算出号后，匹配成功的组将显示在这里</view>
+  </view>
+
+  <!-- 存档列表 -->
+  <view class="card archive-item" wx:for="{{list}}" wx:key="_id" data-id="{{item._id}}" bindtap="onToggleItem">
+    <!-- 头部：期号 + 匹配金额 -->
+    <view class="archive-head">
+      <view class="archive-issue">
+        <text class="issue-num">#{{item.issue || '未知'}}</text>
+        <text class="archive-time">{{fmtDate(item.createdAt)}}</text>
+      </view>
+      <view class="archive-prize-tag {{item.prizeTotal > 0 ? 'win' : ''}}">
+        {{item.prizeTotal > 0 ? '¥' + item.prizeTotal : '未匹配'}}
+      </view>
+    </view>
+
+    <!-- 出号结果 -->
+    <view class="archive-draw" wx:if="{{item.result}}">
+      <text class="draw-label">出号：</text>
+      <text class="d-red" wx:for="{{item.result.reds}}" wx:for-item="rd" wx:key="*this">{{rd < 10 ? '0' : ''}}{{rd}} </text>
+      <text class="d-blue">{{item.result.blue < 10 ? '0' : ''}}{{item.result.blue}}</text>
+    </view>
+
+    <!-- 匹配组快速统计 -->
+    <view class="match-quick">
+      <block wx:for="{{item.detail}}" wx:for-item="d" wx:key="index">
+        <text wx:if="{{d.prize_level}}" class="match-chip win">{{d.prize_name}}</text>
+      </block>
+      <text wx:if="{{item.detail.length}}" class="match-chip total">{{item.detail.length}}组</text>
+    </view>
+
+    <!-- 展开明细 -->
+    <block wx:if="{{expanded[item._id]}}">
+      <view class="detail-section">
+        <view class="detail-title">逐组核对明细</view>
+        <view class="detail-row {{d.prize_level ? 'row-win' : ''}}" wx:for="{{item.detail}}" wx:for-item="d" wx:key="index">
+          <text class="detail-idx">{{d.index}}</text>
+          <view class="detail-balls">
+            <text class="b-red {{d.hit_reds && d.hit_reds.indexOf(r) >= 0 ? 'hit' : ''}}" wx:for="{{d.reds}}" wx:for-item="r" wx:key="*this">{{r < 10 ? '0' : ''}}{{r}}</text>
+            <text class="b-blue {{d.blue_hit ? 'hit' : ''}}">{{d.blue < 10 ? '0' : ''}}{{d.blue}}</text>
+          </view>
+          <view class="detail-right">
+            <text class="detail-prize {{d.prize_level ? 'win' : 'lose'}}">{{d.prize_name || '未匹配'}}</text>
+            <text wx:if="{{d.strategy_name}}" class="detail-strategy">{{d.strategy_name}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view class="expand-hint">{{expanded[item._id] ? '收起 ▴' : '展开明细 ▾'}}</view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore}}" bindtap="loadMore">
+    <text wx:if="{{loadingMore}}">加载中...</text>
+    <text wx:else>加载更多</text>
+  </view>
+  <view class="load-more end" wx:if="{{!loading && !hasMore && list.length > 0}}">没有更多了</view>
+
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+</view>

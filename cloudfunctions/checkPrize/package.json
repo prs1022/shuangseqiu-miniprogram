@@ -1,0 +1,9 @@
+{
+  "name": "checkPrize",
+  "version": "1.0.0",
+  "description": "彩球数匹配判定",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

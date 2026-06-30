@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "核对",
+  "usingComponents": {
+    "ball": "/components/ball/ball"
+  }
+}

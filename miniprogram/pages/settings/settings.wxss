@@ -1,0 +1,148 @@
+/* pages/settings/settings.wxss */
+
+.stats-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+  padding: 0 8rpx;
+}
+.stats-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+}
+
+/* 余额卡片 */
+.balance-card {
+  text-align: center;
+  background: linear-gradient(135deg, #e54d42 0%, #d63a30 100%);
+  color: #fff;
+}
+.bal-label {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+.bal-amount {
+  font-size: 72rpx;
+  font-weight: 700;
+  margin: 12rpx 0 20rpx;
+  line-height: 1.1;
+}
+.bal-row {
+  display: flex;
+  justify-content: space-around;
+  padding: 16rpx 0;
+  border-top: 1rpx solid rgba(255,255,255,0.2);
+}
+.bal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6rpx;
+}
+.cell-label {
+  font-size: 24rpx;
+  opacity: 0.85;
+}
+.cell-val {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.cell-val.tappable {
+  text-decoration: underline;
+  text-underline-offset: 4rpx;
+  text-decoration-style: dashed;
+  text-decoration-color: rgba(255,255,255,0.5);
+}
+.bal-profit {
+  font-size: 26rpx;
+  margin-top: 16rpx;
+  opacity: 0.95;
+}
+.bal-profit.pos {
+  color: #ffe9a8;
+}
+.bal-profit.neg {
+  color: #ffd6d6;
+}
+
+/* 匹配明细入口 */
+.match-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx;
+  cursor: pointer;
+}
+.match-entry:active {
+  background: #f9f9f9;
+}
+.match-entry-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.match-entry-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+}
+.match-entry-desc {
+  font-size: 24rpx;
+  color: #999;
+}
+.match-entry-arrow {
+  font-size: 32rpx;
+  color: #ccc;
+}
+
+/* 字段输入 */
+.field {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 16rpx 20rpx;
+  background: #f7f7f7;
+  border-radius: 12rpx;
+}
+.field-label {
+  width: 160rpx;
+  font-size: 28rpx;
+  color: #555;
+  flex-shrink: 0;
+}
+.field-input {
+  flex: 1;
+  font-size: 30rpx;
+  color: #333;
+  text-align: right;
+}
+
+.btn-primary {
+  margin-top: 8rpx;
+}
+.btn-secondary {
+  background: #fff;
+  color: #e54d42;
+  border: 1rpx solid #e54d42;
+  border-radius: 48rpx;
+  font-size: 30rpx;
+  margin-top: 16rpx;
+}
+.btn-secondary[disabled] {
+  color: #e0a0a0;
+  border-color: #f0c0c0;
+  background: #fff;
+}
+
+/* 免责声明 */
+.disclaimer-card {
+  background: #fafafa;
+}
+.disclaimer-text {
+  font-size: 24rpx;
+  color: #888;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}

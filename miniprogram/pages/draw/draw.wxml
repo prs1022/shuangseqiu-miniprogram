@@ -1,0 +1,52 @@
+<!-- pages/draw/draw.wxml -->
+<view class="container">
+  <!-- 最新一期大字展示 -->
+  <view class="card latest" wx:if="{{latest}}">
+    <view class="latest-head">
+      <text class="latest-tag">最新一期</text>
+      <text class="latest-issue">#{{latest.issue}}</text>
+    </view>
+    <view class="latest-date">{{latest.openTime}} {{latest.week}}</view>
+    <view class="latest-balls">
+      <ball wx:for="{{latest.reds}}" wx:for-item="r" wx:key="*this" number="{{r}}" type="red" size="large"></ball>
+      <view class="ball-sep">+</view>
+      <ball number="{{latest.blue}}" type="blue" size="large"></ball>
+    </view>
+    <view class="latest-money" wx:if="{{latest.saleMoney}}">
+      销售金额：¥{{latest.saleMoney}}
+    </view>
+    <view class="latest-money" wx:if="{{latest.prizePoolMoney && latest.prizePoolMoney !== '0'}}">
+      累积池：¥{{latest.prizePoolMoney}}
+    </view>
+  </view>
+
+  <!-- 更新按钮 -->
+  <button class="btn-primary update-btn" bindtap="onUpdateTap" loading="{{updating}}" disabled="{{updating}}">
+    {{updating ? '更新中...' : '手动更新出号'}}
+  </button>
+
+  <!-- 错误提示 -->
+  <view class="card error-card" wx:if="{{error && !loading}}">
+    <view class="error-text">{{error}}</view>
+    <view class="error-tip">请先导入历史数据并配置云环境</view>
+  </view>
+
+  <!-- 近 10 期列表 -->
+  <view class="history" wx:if="{{list.length > 0}}">
+    <view class="section-title">近期出号</view>
+    <view class="card history-item" wx:for="{{list}}" wx:key="issue">
+      <view class="hist-head">
+        <text class="hist-issue">#{{item.issue}}</text>
+        <text class="hist-date">{{item.openTime}}</text>
+      </view>
+      <view class="hist-balls">
+        <text class="hist-red" wx:for="{{item.redsText}}" wx:for-item="rt" wx:key="*this">{{rt}}</text>
+        <text class="hist-blue">{{item.blue < 10 ? '0' : ''}}{{item.blue}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty" wx:if="{{!loading && list.length === 0 && !error}}">
+    暂无出号数据
+  </view>
+</view>

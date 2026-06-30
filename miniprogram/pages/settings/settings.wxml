@@ -1,0 +1,69 @@
+<!-- pages/settings/settings.wxml -->
+<view class="container">
+  <view class="stats-top">
+    <view class="stats-title">设置</view>
+  </view>
+
+  <!-- 加载 -->
+  <view class="empty" wx:if="{{loading}}">加载中...</view>
+
+  <block wx:if="{{account}}">
+    <!-- 虚拟账户概览 -->
+    <view class="card balance-card">
+      <view class="bal-label">虚拟账户余额（模拟）</view>
+      <view class="bal-amount">¥ {{account.balance}}</view>
+      <view class="bal-row">
+        <view class="bal-cell">
+          <text class="cell-label">累计投入</text>
+          <text class="cell-val spend">¥ {{account.totalSpent}}</text>
+        </view>
+        <view class="bal-cell" bindtap="onMatchDetailTap">
+          <text class="cell-label">累计匹配</text>
+          <text class="cell-val win tappable">¥ {{account.totalWon}} ▸</text>
+        </view>
+      </view>
+      <view class="bal-profit {{profit() >= 0 ? 'pos' : 'neg'}}">
+        盈亏：{{profit() >= 0 ? '+' : ''}}{{profit()}} 元
+      </view>
+    </view>
+
+    <!-- 匹配明细入口 -->
+    <view class="card match-entry" bindtap="onMatchDetailTap">
+      <view class="match-entry-left">
+        <text class="match-entry-title">📊 匹配明细</text>
+        <text class="match-entry-desc">查看每期匹配组与命中号码</text>
+      </view>
+      <text class="match-entry-arrow">▸</text>
+    </view>
+
+    <!-- 账户设置 -->
+    <view class="card">
+      <view class="section-title">账户设置</view>
+      <view class="field">
+        <text class="field-label">初始金额</text>
+        <input class="field-input" type="digit" value="{{editingInit}}" bindinput="onInitInput" placeholder="初始模拟金额" />
+      </view>
+      <view class="field">
+        <text class="field-label">每期扣费</text>
+        <input class="field-input" type="digit" value="{{editingBet}}" bindinput="onBetInput" placeholder="每次生成推荐扣减" />
+      </view>
+      <button class="btn-primary" bindtap="onSaveTap" loading="{{saving}}" disabled="{{saving}}">保存设置</button>
+      <button class="btn-secondary" bindtap="onResetTap" loading="{{resetting}}" disabled="{{resetting}}">重置账户</button>
+    </view>
+
+    <!-- 缓存 -->
+    <view class="card">
+      <view class="section-title">数据管理</view>
+      <button class="btn-secondary" bindtap="onClearCacheTap">清理本地缓存</button>
+    </view>
+
+    <!-- 免责声明 -->
+    <view class="card disclaimer-card">
+      <view class="section-title">说明</view>
+      <view class="disclaimer-text">· 本虚拟账户为纯模拟，不涉及任何真实金钱交易。
+· 不提供任何充值入口，金额仅用于模拟参与与盈亏统计。
+· 可随时在设置中修改初始金额与扣费额，或重置账户。
+· 彩球数为随机出号，推荐仅供娱乐参考，不构成任何建议，请理性看待。</view>
+    </view>
+  </block>
+</view>

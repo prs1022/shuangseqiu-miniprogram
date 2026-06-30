@@ -1,0 +1,102 @@
+<!-- pages/history/history.wxml -->
+<view class="container">
+  <view class="hist-top">
+    <text class="hist-title">推荐存档</text>
+    <button class="btn-settle" bindtap="onSettleTap" loading="{{settling}}" disabled="{{settling}}">结算新出号</button>
+  </view>
+
+  <!-- 加载 -->
+  <view class="empty" wx:if="{{loading}}">加载中...</view>
+
+  <!-- 累计统计 -->
+  <view class="card stats-card" wx:if="{{stats}}">
+    <view class="stats-row">
+      <view class="stats-cell">
+        <text class="stats-num">{{stats.count}}</text>
+        <text class="stats-label">总存档</text>
+      </view>
+      <view class="stats-cell">
+        <text class="stats-num">{{stats.settledCount}}</text>
+        <text class="stats-label">已结算</text>
+      </view>
+      <view class="stats-cell">
+        <text class="stats-num spend">¥{{stats.totalSpent}}</text>
+        <text class="stats-label">累计投入</text>
+      </view>
+      <view class="stats-cell">
+        <text class="stats-num win">¥{{stats.totalWon}}</text>
+        <text class="stats-label">累计匹配</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="card empty-card" wx:if="{{!loading && list.length === 0}}">
+    <view class="empty">暂无推荐存档</view>
+    <view class="empty-tip">在推荐页生成推荐后会自动存档</view>
+  </view>
+
+  <!-- 存档列表 -->
+  <view class="card archive-item" wx:for="{{list}}" wx:key="_id" data-id="{{item._id}}" bindtap="onToggleItem">
+    <view class="archive-head">
+      <view class="archive-issue">
+        <text class="issue-num">#{{item.issue || '未知'}}</text>
+        <text class="archive-time">{{fmtDate(item.createdAt)}}</text>
+      </view>
+      <view class="archive-status">
+        <text class="badge badge-pending" wx:if="{{!item.settled}}">待出号</text>
+        <text class="badge badge-settled" wx:else>已结算</text>
+        <text class="badge badge-count">{{item.count}}组</text>
+      </view>
+    </view>
+
+    <!-- 结算金额 -->
+    <view class="archive-prize" wx:if="{{item.settled}}">
+      <text class="prize-label">该期匹配</text>
+      <text class="prize-amount {{item.prizeTotal > 0 ? 'win' : 'lose'}}">¥{{item.prizeTotal}}</text>
+    </view>
+
+    <!-- 出号结果 -->
+    <view class="archive-draw" wx:if="{{item.settled && item.result}}">
+      <text class="draw-label">出号：</text>
+      <text class="d-red" wx:for="{{item.result.reds}}" wx:for-item="rd" wx:key="*this">{{rd < 10 ? '0' : ''}}{{rd}} </text>
+      <text class="d-blue">{{item.result.blue < 10 ? '0' : ''}}{{item.result.blue}}</text>
+    </view>
+
+    <!-- 展开明细 -->
+    <block wx:if="{{expanded[item._id]}}">
+      <view class="detail-section" wx:if="{{item.settled && item.detail.length > 0}}">
+        <view class="detail-title">逐注核对</view>
+        <view class="detail-row" wx:for="{{item.detail}}" wx:for-item="d" wx:key="index">
+          <text class="detail-idx">{{d.index}}</text>
+          <view class="detail-balls">
+            <text class="b-red {{d.hit_reds && d.hit_reds.indexOf(r) >= 0 ? 'hit' : ''}}" wx:for="{{d.reds}}" wx:for-item="r" wx:key="*this">{{r < 10 ? '0' : ''}}{{r}}</text>
+            <text class="b-blue {{d.blue_hit ? 'hit' : ''}}">{{d.blue < 10 ? '0' : ''}}{{d.blue}}</text>
+          </view>
+          <text class="detail-prize {{d.prize_level ? 'win' : 'lose'}}">{{d.prize_name || '未中'}}</text>
+        </view>
+      </view>
+      <view class="detail-section" wx:else>
+        <view class="detail-title">推荐号</view>
+        <view class="detail-row" wx:for="{{item.predictions}}" wx:for-item="p" wx:key="index">
+          <text class="detail-idx">{{index + 1}}</text>
+          <view class="detail-balls">
+            <text class="b-red" wx:for="{{p.reds}}" wx:for-item="r" wx:key="*this">{{r < 10 ? '0' : ''}}{{r}}</text>
+            <text class="b-blue">{{p.blue < 10 ? '0' : ''}}{{p.blue}}</text>
+          </view>
+          <text class="strategy-name">{{p.strategy_name}}</text>
+        </view>
+      </view>
+    </block>
+    <view class="expand-hint">{{expanded[item._id] ? '收起 ▴' : '展开明细 ▾'}}</view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore}}" bindtap="loadMore">
+    <text wx:if="{{loadingMore}}">加载中...</text>
+    <text wx:else>加载更多</text>
+  </view>
+  <view class="load-more end" wx:if="{{!loading && !hasMore && list.length > 0}}">没有更多了</view>
+
+  <view class="error" wx:if="{{error}}">{{error}}</view>
+</view>

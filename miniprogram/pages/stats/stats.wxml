@@ -1,0 +1,234 @@
+<!-- pages/stats/stats.wxml -->
+<view class="container">
+  <!-- 顶栏：标题 + 设置入口 -->
+  <view class="stats-top">
+    <view class="stats-title">数据统计</view>
+    <view class="settings-entry" bindtap="onSettingsTap">⚙ 设置</view>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="card error-card" wx:if="{{error && !loading}}">
+    <view class="error-text">{{error}}</view>
+    <view class="error-tip">请确认已导入历史数据并正确配置云环境</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:if="{{!loading && !stat && !error}}">加载中...</view>
+
+  <block wx:if="{{stat}}">
+    <!-- 概览 -->
+    <view class="card overview">
+      <view class="ov-range">统计范围：{{stat.range.first}} ~ {{stat.range.last}}</view>
+      <view class="ov-total">共 <text class="ov-num">{{stat.total}}</text> 期 · 近 {{stat.recentN}} 期冷热</view>
+    </view>
+
+    <!-- 彩球频率 -->
+    <view class="card">
+      <view class="section-title">🔴 彩球出现频率（全量）</view>
+      <view class="freq-grid">
+        <view class="freq-row" wx:for="{{stat.red.all}}" wx:key="num">
+          <ball number="{{item.num}}" type="red" size="small"></ball>
+          <view class="freq-bar-wrap">
+            <view class="freq-bar" style="width: {{item.pct > 0 ? (item.pct * 3) : 1}}rpx;"></view>
+            <text class="freq-count">{{item.count}}次 · {{item.pct}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 彩球冷热排名 -->
+    <view class="card">
+      <view class="section-title">📈 彩球冷热排名</view>
+      <view class="rank-block">
+        <view class="rank-label text-red">全量热号 TOP10</view>
+        <view class="rank-balls">
+          <ball wx:for="{{stat.red.hot}}" wx:key="*this" number="{{item}}" type="red" size="small"></ball>
+        </view>
+      </view>
+      <view class="rank-block">
+        <view class="rank-label">全量冷号 BOTTOM10</view>
+        <view class="rank-balls">
+          <ball wx:for="{{stat.red.cold}}" wx:key="*this" number="{{item}}" type="red" size="small"></ball>
+        </view>
+      </view>
+      <view class="rank-block">
+        <view class="rank-label text-red">近{{stat.recentN}}期热号 TOP8</view>
+        <view class="rank-balls">
+          <ball wx:for="{{stat.red.recentHot}}" wx:key="*this" number="{{item}}" type="red" size="small"></ball>
+        </view>
+      </view>
+      <view class="rank-block">
+        <view class="rank-label">近{{stat.recentN}}期冷号 BOTTOM8</view>
+        <view class="rank-balls">
+          <ball wx:for="{{stat.red.recentCold}}" wx:key="*this" number="{{item}}" type="red" size="small"></ball>
+        </view>
+      </view>
+    </view>
+
+    <!-- 彩球遗漏 -->
+    <view class="card">
+      <view class="section-title">⏳ 彩球遗漏值（未出现期数）</view>
+      <view class="miss-list">
+        <view class="miss-item" wx:for="{{stat.miss.red}}" wx:key="num">
+          <ball number="{{item.num}}" type="red" size="small"></ball>
+          <text class="miss-count {{item.miss > 30 ? 'miss-warn' : ''}}">{{item.miss}}期</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 特球频率 -->
+    <view class="card">
+      <view class="section-title">🔵 特球出现频率（全量）</view>
+      <view class="freq-grid">
+        <view class="freq-row" wx:for="{{stat.blue.all}}" wx:key="num">
+          <ball number="{{item.num}}" type="blue" size="small"></ball>
+          <view class="freq-bar-wrap">
+            <view class="freq-bar freq-bar-blue" style="width: {{item.pct > 0 ? (item.pct * 4) : 1}}rpx;"></view>
+            <text class="freq-count">{{item.count}}次 · {{item.pct}}%</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 特球冷热 + 遗漏 -->
+    <view class="card">
+      <view class="section-title">🔵 特球冷热 / 遗漏</view>
+      <view class="rank-block">
+        <view class="rank-label text-blue">全量热号 TOP5</view>
+        <view class="rank-balls">
+          <ball wx:for="{{stat.blue.hot}}" wx:key="*this" number="{{item}}" type="blue" size="small"></ball>
+        </view>
+      </view>
+      <view class="rank-block">
+        <view class="rank-label">全量冷号 BOTTOM5</view>
+        <view class="rank-balls">
+          <ball wx:for="{{stat.blue.cold}}" wx:key="*this" number="{{item}}" type="blue" size="small"></ball>
+        </view>
+      </view>
+      <view class="rank-block">
+        <view class="rank-label">特球遗漏（降序）</view>
+        <view class="miss-list">
+          <view class="miss-item" wx:for="{{stat.miss.blue}}" wx:key="num">
+            <ball number="{{item.num}}" type="blue" size="small"></ball>
+            <text class="miss-count {{item.miss > 50 ? 'miss-warn' : ''}}">{{item.miss}}期</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 奇偶比 -->
+    <view class="card">
+      <view class="section-title">⚖️ 彩球奇偶比分布</view>
+      <view class="dist-row" wx:for="{{stat.odd_even}}" wx:key="label">
+        <text class="dist-label">{{item.label}}</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <!-- 和值 -->
+    <view class="card">
+      <view class="section-title">📊 彩球和值统计</view>
+      <view class="sum-summary">
+        <text>平均 {{stat.sum.avg}}</text>
+        <text>最小 {{stat.sum.min}}</text>
+        <text>最大 {{stat.sum.max}}</text>
+      </view>
+      <view class="dist-row" wx:for="{{stat.sum.ranges}}" wx:key="label">
+        <text class="dist-label">{{item.label}}</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <!-- 跨度 -->
+    <view class="card">
+      <view class="section-title">📏 首尾跨度统计</view>
+      <view class="sum-summary">
+        <text>平均 {{stat.span.avg}}</text>
+        <text>最小 {{stat.span.min}}</text>
+        <text>最大 {{stat.span.max}}</text>
+      </view>
+      <view class="dist-row" wx:for="{{stat.span.top}}" wx:key="span">
+        <text class="dist-label">跨度{{item.span}}</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <!-- 连号 -->
+    <view class="card">
+      <view class="section-title">🔗 连号统计</view>
+      <view class="sum-summary">
+        <text>含连号 {{stat.consecutive.hasCount}}期 ({{stat.consecutive.hasPct}}%)</text>
+        <text>无连号 {{stat.consecutive.noCount}}期 ({{stat.consecutive.noPct}}%)</text>
+      </view>
+      <view class="dist-sub">连号长度分布</view>
+      <view class="dist-row" wx:for="{{stat.consecutive.lenDist}}" wx:key="key">
+        <text class="dist-label">{{item.key}}连号</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <!-- 重号 -->
+    <view class="card">
+      <view class="section-title">🔁 与上期重号分布</view>
+      <view class="dist-row" wx:for="{{stat.repeat.redDist}}" wx:key="n">
+        <text class="dist-label">{{item.n}}个重号</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+      <view class="dist-sub">特球与上期相同：{{stat.repeat.blueRepeat.count}}次 ({{stat.repeat.blueRepeat.pct}}%)</view>
+    </view>
+
+    <!-- 三区间 -->
+    <view class="card">
+      <view class="section-title">🗺️ 三区间分布 TOP10</view>
+      <view class="dist-sub">1-11 : 12-22 : 23-33</view>
+      <view class="dist-row" wx:for="{{stat.zone}}" wx:key="label">
+        <text class="dist-label">{{item.label}}</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <!-- 尾数 -->
+    <view class="card">
+      <view class="section-title">🔢 彩球尾数分布</view>
+      <view class="dist-row" wx:for="{{stat.tail}}" wx:key="tail">
+        <text class="dist-label">尾{{item.tail}}</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 5}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <!-- AC值 -->
+    <view class="card">
+      <view class="section-title">🧮 AC值分布</view>
+      <view class="dist-row" wx:for="{{stat.ac}}" wx:key="ac">
+        <text class="dist-label">AC={{item.ac}}</text>
+        <view class="dist-bar-wrap">
+          <view class="dist-bar" style="width: {{item.pct * 3}}rpx;"></view>
+        </view>
+        <text class="dist-count">{{item.count}}次 · {{item.pct}}%</text>
+      </view>
+    </view>
+
+    <view class="disclaimer">ℹ️ 彩球数为随机出号，统计仅供娱乐参考，不构成任何建议</view>
+  </block>
+</view>

@@ -1,0 +1,177 @@
+/* pages/stats/stats.wxss */
+
+.stats-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+  padding: 0 8rpx;
+}
+.stats-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #333;
+}
+.settings-entry {
+  font-size: 28rpx;
+  color: #1c7ed6;
+  padding: 8rpx 16rpx;
+  background: #eef5ff;
+  border-radius: 24rpx;
+}
+
+/* 概览 */
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.ov-range {
+  font-size: 26rpx;
+  color: #888;
+}
+.ov-total {
+  font-size: 28rpx;
+  color: #555;
+}
+.ov-num {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #e54d42;
+}
+
+/* 频率网格 */
+.freq-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+}
+.freq-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.freq-bar-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.freq-bar {
+  height: 16rpx;
+  background: #e54d42;
+  border-radius: 8rpx;
+  min-width: 4rpx;
+}
+.freq-bar-blue {
+  background: #1c7ed6;
+}
+.freq-count {
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 冷热排名 */
+.rank-block {
+  margin-bottom: 20rpx;
+}
+.rank-block:last-child {
+  margin-bottom: 0;
+}
+.rank-label {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 12rpx;
+}
+.rank-balls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+/* 遗漏 */
+.miss-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx 20rpx;
+}
+.miss-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.miss-count {
+  font-size: 24rpx;
+  color: #888;
+}
+.miss-warn {
+  color: #e6a700;
+  font-weight: 600;
+}
+
+/* 分布行（奇偶/和值/跨度/连号/重号/区间/尾数/AC） */
+.dist-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 14rpx;
+}
+.dist-label {
+  width: 140rpx;
+  font-size: 24rpx;
+  color: #666;
+  flex-shrink: 0;
+}
+.dist-bar-wrap {
+  flex: 1;
+}
+.dist-bar {
+  height: 20rpx;
+  background: #e54d42;
+  border-radius: 10rpx;
+  min-width: 4rpx;
+}
+.dist-count {
+  font-size: 22rpx;
+  color: #999;
+  width: 180rpx;
+  text-align: right;
+  flex-shrink: 0;
+}
+.dist-sub {
+  font-size: 24rpx;
+  color: #999;
+  margin: 8rpx 0 14rpx;
+}
+
+/* 摘要行 */
+.sum-summary {
+  display: flex;
+  gap: 32rpx;
+  font-size: 26rpx;
+  color: #555;
+  margin-bottom: 20rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.error-card {
+  border-left: 6rpx solid #e54d42;
+}
+.error-text {
+  color: #e54d42;
+  font-size: 28rpx;
+}
+.error-tip {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 8rpx;
+}
+
+.disclaimer {
+  text-align: center;
+  font-size: 22rpx;
+  color: #bbb;
+  padding: 24rpx 0 40rpx;
+  line-height: 1.6;
+}

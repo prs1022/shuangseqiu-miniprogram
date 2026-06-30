@@ -1,0 +1,43 @@
+<!-- pages/predict/predict.wxml -->
+<view class="container">
+  <!-- 顶部说明 -->
+  <view class="card head">
+    <view class="head-title">彩球智能推荐</view>
+    <view class="head-sub" wx:if="{{latestIssue}}">基于历史 {{latestIssue ? latestIssue + ' 期及之前' : ''}} 数据 · 20 套策略 × 8 项分析</view>
+    <view class="head-sub" wx:else>20 套策略 × 8 项分析 × 加权采样</view>
+    <button class="btn-primary" bindtap="onGenerateTap" loading="{{loading}}" disabled="{{loading}}">
+      {{loading ? '生成中...' : '重新生成推荐'}}
+    </button>
+  </view>
+
+  <!-- 错误提示 -->
+  <view class="card error-card" wx:if="{{error && !loading}}">
+    <view class="error-text">{{error}}</view>
+    <view class="error-tip">请确认已导入历史数据并正确配置云环境</view>
+  </view>
+
+  <!-- 空态 -->
+  <view class="empty" wx:if="{{!loading && predictions.length === 0 && !error}}">
+    点击上方按钮生成推荐
+  </view>
+
+  <!-- 推荐结果列表 -->
+  <view class="pred-list" wx:if="{{predictions.length > 0}}">
+    <view class="section-title">共 {{count}} 组推荐</view>
+
+    <view class="card pred-item" wx:for="{{predictions}}" wx:key="index" bindlongpress="onCopy" data-reds="{{item.reds}}" data-blue="{{item.blue}}">
+      <view class="pred-head">
+        <text class="pred-index">{{index + 1}}</text>
+        <text class="pred-strategy">{{item.strategy_name}}</text>
+      </view>
+      <view class="pred-balls">
+        <ball wx:for="{{item.reds}}" wx:for-item="r" wx:key="*this" number="{{r}}" type="red"></ball>
+        <view class="ball-sep">+</view>
+        <ball number="{{item.blue}}" type="blue"></ball>
+      </view>
+      <view class="pred-reason">{{item.reason}}</view>
+    </view>
+  </view>
+
+  <view class="tip">长按某组可复制号码 · 结果已缓存供核对页使用</view>
+</view>

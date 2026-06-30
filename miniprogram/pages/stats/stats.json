@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "数据统计",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "ball": "/components/ball/ball"
+  }
+}

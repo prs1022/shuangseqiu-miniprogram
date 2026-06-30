@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "推荐存档",
+  "enablePullDownRefresh": true,
+  "onReachBottomDistance": 80,
+  "usingComponents": {}
+}

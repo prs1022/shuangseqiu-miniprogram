@@ -1,0 +1,179 @@
+<!-- pages/check/check.wxml -->
+<view class="container">
+  <!-- 核对依据：最新出号 -->
+  <view class="card draw-base" wx:if="{{latest}}">
+    <view class="draw-base-head">
+      <text class="draw-base-title">核对依据</text>
+      <text class="draw-base-issue">#{{latest.issue}} 期</text>
+    </view>
+    <view class="draw-base-balls">
+      <ball wx:for="{{latest.reds}}" wx:for-item="r" wx:key="*this" number="{{r}}" type="red" size="small"></ball>
+      <view class="ball-sep">+</view>
+      <ball number="{{latest.blue}}" type="blue" size="small"></ball>
+    </view>
+  </view>
+  <view class="card" wx:else>
+    <view class="empty" style="padding:24rpx 0;">出号数据加载中...</view>
+  </view>
+
+  <!-- 批量核对入口 -->
+  <view class="card batch-entry" wx:if="{{lastPredictions.length > 0}}">
+    <view class="batch-desc">检测到上期推荐 {{lastPredictions.length}} 组</view>
+    <button class="btn-primary" bindtap="onBatchCheckTap" loading="{{checking}}" disabled="{{checking}}">
+      用上期推荐批量核对
+    </button>
+    <view class="stale-tip" wx:if="{{cacheStale}}">⚠ 该推荐已过期，建议去推荐页重新生成</view>
+  </view>
+
+  <!-- 按期号核对 + 历史存档入口 -->
+  <view class="card" wx:if="{{lastPredictions.length > 0 && recentIssues.length > 0}}">
+    <view class="section-title">按期号核对</view>
+    <picker mode="selector" range="{{recentIssues}}" range-key="issue" value="{{issueIndex}}" bindchange="onIssueChange">
+      <view class="issue-picker">
+        <text>{{recentIssues[issueIndex].issue}} 期</text>
+        <text class="picker-arrow">▸</text>
+      </view>
+    </picker>
+    <button class="btn-secondary" bindtap="onCheckByIssueTap" loading="{{issueChecking}}" disabled="{{issueChecking}}">
+      对该期出号核对
+    </button>
+  </view>
+
+  <view class="card history-entry">
+    <view class="history-desc">查看历史推荐存档与自动核对结果</view>
+    <button class="btn-secondary" bindtap="onHistoryTap">历史存档</button>
+  </view>
+
+  <!-- 按期号核对结果 -->
+  <view class="batch-result" wx:if="{{issueBatchResult}}">
+    <view class="card batch-summary">
+      <view class="result-head">
+        <text class="result-issue">#{{issueBatchResult.issue}} 期 · {{issueBatchResult.total}} 组推荐</text>
+        <text class="batch-clear" bindtap="onClearIssueBatch">关闭</text>
+      </view>
+      <view class="batch-stat">
+        <text class="stat-num {{issueBatchResult.has_winning ? 'win' : ''}}">{{issueBatchResult.winning_count}}</text>
+        <text class="stat-label">组匹配</text>
+      </view>
+      <view class="draw-balls" wx:if="{{issueBatchResult.drawReds.length}}">
+        <text>出号：</text>
+        <text class="hit-red" wx:for="{{issueBatchResult.drawReds}}" wx:for-item="dr" wx:key="*this">{{dr < 10 ? '0' : ''}}{{dr}} </text>
+        <text class="hit-blue">{{issueBatchResult.drawBlue < 10 ? '0' : ''}}{{issueBatchResult.drawBlue}}</text>
+      </view>
+    </view>
+
+    <view class="card batch-item {{item.prize_level ? 'item-win' : ''}}" wx:for="{{issueBatchResult.results}}" wx:key="index">
+      <view class="batch-item-head">
+        <text class="batch-idx">{{item.index}}</text>
+        <text class="batch-strategy">{{item.strategy_name}}</text>
+        <text class="batch-prize" wx:if="{{item.prize_level}}">{{item.prize_name}}</text>
+      </view>
+      <view class="batch-balls">
+        <text
+          class="b-red {{item.hit_reds && item.hit_reds.indexOf(rd) >= 0 ? 'hit' : ''}}"
+          wx:for="{{item.reds}}"
+          wx:for-item="rd"
+          wx:key="*this"
+        >{{rd < 10 ? '0' : ''}}{{rd}}</text>
+        <text class="b-blue {{item.blue_hit ? 'hit' : ''}}">{{item.blue < 10 ? '0' : ''}}{{item.blue}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 彩球选号盘 -->
+  <view class="card">
+    <view class="pad-head">
+      <text class="section-title">彩球 <text class="pad-hint">（已选 {{selectedReds.length}}/6）</text></text>
+      <view class="pad-ops">
+        <text class="op-link" bindtap="onRandomTap">机选</text>
+        <text class="op-link" bindtap="onClearTap">清空</text>
+      </view>
+    </view>
+    <view class="ball-pad">
+      <view
+        class="pad-ball pad-red {{item.selected ? 'sel' : ''}}"
+        wx:for="{{redBalls}}"
+        wx:key="num"
+        data-num="{{item.num}}"
+        bindtap="onRedTap"
+      >{{item.num < 10 ? '0' : ''}}{{item.num}}</view>
+    </view>
+  </view>
+
+  <!-- 特球选号盘 -->
+  <view class="card">
+    <view class="pad-head">
+      <text class="section-title">特球 <text class="pad-hint">（已选 {{selectedBlue ? 1 : 0}}/1）</text></text>
+    </view>
+    <view class="ball-pad">
+      <view
+        class="pad-ball pad-blue {{item.selected ? 'sel' : ''}}"
+        wx:for="{{blueBalls}}"
+        wx:key="num"
+        data-num="{{item.num}}"
+        bindtap="onBlueTap"
+      >{{item.num < 10 ? '0' : ''}}{{item.num}}</view>
+    </view>
+  </view>
+
+  <button class="btn-primary check-btn" bindtap="onCheckTap" loading="{{checking}}" disabled="{{checking}}">
+    {{checking ? '核对中...' : '核对'}}
+  </button>
+
+  <!-- 单注核对结果 -->
+  <view class="card result-card" wx:if="{{checkResult}}">
+    <view class="result-head">
+      <text class="result-issue">#{{checkResult.issue}} 期核对结果</text>
+    </view>
+    <view class="result-prize {{checkResult.prize_level ? 'win' : 'lose'}}">
+      <text class="prize-name">{{checkResult.prize_name}}</text>
+      <text class="prize-amount" wx:if="{{checkResult.amount}}">{{checkResult.amount}}</text>
+    </view>
+    <view class="result-detail">
+      <text>彩球命中：{{checkResult.red_hits}}/6</text>
+      <text>特球：{{checkResult.blue_hit ? '命中' : '未中'}}</text>
+    </view>
+    <view class="result-hits" wx:if="{{checkResult.hit_reds.length > 0}}">
+      命中彩球：
+      <text class="hit-red" wx:for="{{checkResult.hit_reds}}" wx:for-item="hr" wx:key="*this">{{hr < 10 ? '0' : ''}}{{hr}} </text>
+    </view>
+  </view>
+
+  <!-- 批量核对结果 -->
+  <view class="batch-result" wx:if="{{batchResult}}">
+    <view class="card batch-summary">
+      <view class="result-head">
+        <text class="result-issue">#{{batchResult.issue}} 期 · {{batchResult.total}} 组推荐</text>
+        <text class="batch-clear" bindtap="onClearBatch">关闭</text>
+      </view>
+      <view class="batch-stat">
+        <text class="stat-num {{batchResult.has_winning ? 'win' : ''}}">{{batchResult.winning_count}}</text>
+        <text class="stat-label">组匹配</text>
+      </view>
+      <view class="draw-balls">
+        <text>出号：</text>
+        <text class="hit-red" wx:for="{{batchResult.drawReds}}" wx:for-item="dr" wx:key="*this">{{dr < 10 ? '0' : ''}}{{dr}} </text>
+        <text class="hit-blue">{{batchResult.drawBlue < 10 ? '0' : ''}}{{batchResult.drawBlue}}</text>
+      </view>
+    </view>
+
+    <view class="card batch-item {{item.prize_level ? 'item-win' : ''}}" wx:for="{{batchResult.results}}" wx:key="index">
+      <view class="batch-item-head">
+        <text class="batch-idx">{{item.index}}</text>
+        <text class="batch-strategy">{{item.strategy_name}}</text>
+        <text class="batch-prize" wx:if="{{item.prize_level}}">{{item.prize_name}}</text>
+      </view>
+      <view class="batch-balls">
+        <text
+          class="b-red {{item.hit_reds && item.hit_reds.indexOf(rd) >= 0 ? 'hit' : ''}}"
+          wx:for="{{item.reds}}"
+          wx:for-item="rd"
+          wx:key="*this"
+        >{{rd < 10 ? '0' : ''}}{{rd}}</text>
+        <text
+          class="b-blue {{item.blue_hit ? 'hit' : ''}}"
+        >{{item.blue < 10 ? '0' : ''}}{{item.blue}}</text>
+      </view>
+    </view>
+  </view>
+</view>

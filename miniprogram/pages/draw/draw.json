@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "出号查询",
+  "enablePullDownRefresh": true,
+  "usingComponents": {
+    "ball": "/components/ball/ball"
+  }
+}
